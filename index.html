@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Number Guess Duel 🎯</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .player-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .player-badge.p1 {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .player-badge.p2 {
+            background: linear-gradient(135deg, var(--secondary) 0%, #db2777 100%);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .instruction {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--text-light);
+        }
+
+        /* Number Picker */
+        .number-picker {
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 2rem;
+        }
+
+        .number-display {
+            font-size: 4rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+            text-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .number-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .number-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .number-btn.minus {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .number-btn.plus {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .number-btn:active {
+            transform: scale(0.95);
+        }
+
+        .number-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Range Slider */
+        .range-container {
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--bg-card);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Pass Screen */
+        .pass-animation {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .pass-text {
+            font-size: 1.3rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .pass-subtext {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Guess History */
+        .history-container {
+            width: 100%;
+            max-width: 320px;
+            margin: 1.5rem 0;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .history-item .guess {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .history-item .result {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .history-item .result.higher {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .history-item .result.lower {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+        }
+
+        .history-item .result.correct {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        /* Feedback */
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            animation: popIn 0.4s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback.higher {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3) 0%, rgba(239, 68, 68, 0.1) 100%);
+            color: #fca5a5;
+        }
+
+        .feedback.lower {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.1) 100%);
+            color: #93c5fd;
+        }
+
+        /* Victory Screen */
+        .victory-container {
+            text-align: center;
+        }
+
+        .trophy {
+            font-size: 6rem;
+            animation: trophyBounce 0.6s ease;
+        }
+
+        @keyframes trophyBounce {
+            0% { transform: scale(0) rotate(-180deg); }
+            50% { transform: scale(1.2) rotate(10deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        .winner-text {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .secret-reveal {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .secret-numbers {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .secret-number {
+            padding: 15px 25px;
+            border-radius: 12px;
+            background: var(--bg-card);
+        }
+
+        .secret-number .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .secret-number .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Start Screen */
+        .logo {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .rules {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+            max-width: 320px;
+        }
+
+        .rule {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .rule:last-child {
+            margin-bottom: 0;
+        }
+
+        .rule-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .number-display {
+                font-size: 3.5rem;
+            }
+            
+            .btn {
+                padding: 14px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div class="screen active" id="start-screen">
+            <div class="logo">🎯</div>
+            <h1>Number Guess Duel</h1>
+            <p class="subtitle">A 2-player game of deduction</p>
+            
+            <div class="rules">
+                <div class="rule">
+                    <span class="rule-icon">🔐</span>
+                    <span>Each player picks a secret number (1-100)</span>
+                </div>
+                <div class="rule">
+                    <span class="rule-icon">🔄</span>
+                    <span>Take turns guessing opponent's number</span>
+                </div>
+                <div class="rule">
+                    <span class="rule-icon">📈</span>
+                    <span>Get "Higher" or "Lower" hints</span>
+                </div>
+                <div class="rule">
+                    <span class="rule-icon">🏆</span>
+                    <span>First to guess correctly wins!</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="startGame()">
+                Start Game ▶️
+            </button>
+        </div>
+
+        <!-- Player 1 Setup Screen -->
+        <div class="screen" id="p1-setup-screen">
+            <div class="player-badge p1">👤 Player 1</div>
+            <p class="instruction">Choose your secret number</p>
+            
+            <div class="number-picker">
+                <div class="number-display" id="p1-number">50</div>
+                
+                <div class="number-buttons">
+                    <button class="number-btn minus" onclick="adjustNumber('p1', -10)">-10</button>
+                    <button class="number-btn minus" onclick="adjustNumber('p1', -1)">-</button>
+                    <button class="number-btn plus" onclick="adjustNumber('p1', 1)">+</button>
+                    <button class="number-btn plus" onclick="adjustNumber('p1', 10)">+10</button>
+                </div>
+                
+                <div class="range-container">
+                    <div class="range-labels">
+                        <span>1</span>
+                        <span>100</span>
+                    </div>
+                    <input type="range" min="1" max="100" value="50" id="p1-slider" oninput="updateFromSlider('p1')">
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="confirmNumber('p1')">
+                Lock Number 🔒
+            </button>
+        </div>
+
+        <!-- Pass to Player 2 Screen -->
+        <div class="screen" id="pass-p2-screen">
+            <div class="pass-animation">📱</div>
+            <p class="pass-text">Pass the device to Player 2</p>
+            <p class="pass-subtext">Don't let them see the number!</p>
+            <button class="btn btn-primary" onclick="showScreen('p2-setup-screen')">
+                Ready! 👋
+            </button>
+        </div>
+
+        <!-- Player 2 Setup Screen -->
+        <div class="screen" id="p2-setup-screen">
+            <div class="player-badge p2">👤 Player 2</div>
+            <p class="instruction">Choose your secret number</p>
+            
+            <div class="number-picker">
+                <div class="number-display" id="p2-number">50</div>
+                
+                <div class="number-buttons">
+                    <button class="number-btn minus" onclick="adjustNumber('p2', -10)">-10</button>
+                    <button class="number-btn minus" onclick="adjustNumber('p2', -1)">-</button>
+                    <button class="number-btn plus" onclick="adjustNumber('p2', 1)">+</button>
+                    <button class="number-btn plus" onclick="adjustNumber('p2', 10)">+10</button>
+                </div>
+                
+                <div class="range-container">
+                    <div class="range-labels">
+                        <span>1</span>
+                        <span>100</span>
+                    </div>
+                    <input type="range" min="1" max="100" value="50" id="p2-slider" oninput="updateFromSlider('p2')">
+                </div>
+            </div>
+            
+            <button class="btn btn-success" onclick="confirmNumber('p2')">
+                Lock Number 🔒
+            </button>
+        </div>
+
+        <!-- Pass to Player 1 Guess Screen -->
+        <div class="screen" id="pass-p1-guess-screen">
+            <div class="pass-animation">📱</div>
+            <p class="pass-text">Pass the device to Player 1</p>
+            <p class="pass-subtext">Time to make your first guess!</p>
+            <button class="btn btn-primary" onclick="startGuessing('p1')">
+                Ready! 🎯
+            </button>
+        </div>
+
+        <!-- Guess Screen -->
+        <div class="screen" id="guess-screen">
+            <div class="player-badge" id="guess-player-badge">👤 Player 1</div>
+            <p class="instruction" id="guess-instruction">Guess Player 2's number</p>
+            
+            <div id="feedback-container"></div>
+            
+            <div class="number-picker">
+                <div class="number-display" id="guess-number">50</div>
+                
+                <div class="number-buttons">
+                    <button class="number-btn minus" onclick="adjustNumber('guess', -10)">-10</button>
+                    <button class="number-btn minus" onclick="adjustNumber('guess', -1)">-</button>
+                    <button class="number-btn plus" onclick="adjustNumber('guess', 1)">+</button>
+                    <button class="number-btn plus" onclick="adjustNumber('guess', 10)">+10</button>
+                </div>
+                
+                <div class="range-container">
+                    <div class="range-labels">
+                        <span>1</span>
+                        <span>100</span>
+                    </div>
+                    <input type="range" min="1" max="100" value="50" id="guess-slider" oninput="updateFromSlider('guess')">
+                </div>
+            </div>
+            
+            <div class="history-container">
+                <div class="history-title">Your Guesses</div>
+                <div class="history-list" id="history-list"></div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="makeGuess()">
+                Guess! 🎯
+            </button>
+        </div>
+
+        <!-- Pass Between Turns Screen -->
+        <div class="screen" id="pass-turn-screen">
+            <div class="pass-animation">📱</div>
+            <p class="pass-text" id="pass-turn-text">Pass the device to Player X</p>
+            <p class="pass-subtext">Your turn to guess!</p>
+            <button class="btn btn-primary" onclick="startGuessing(currentGame.currentGuesser)">
+                Ready! 🎯
+            </button>
+        </div>
+
+        <!-- Victory Screen -->
+        <div class="screen" id="victory-screen">
+            <div class="victory-container">
+                <div class="trophy">🏆</div>
+                <div class="winner-text" id="winner-text">Player 1 Wins!</div>
+                
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value" id="guesses-count">5</div>
+                        <div class="stat-label">Guesses</div>
+                    </div>
+                </div>
+                
+                <div class="secret-reveal">The secret numbers were:</div>
+                <div class="secret-numbers">
+                    <div class="secret-number">
+                        <div class="label">Player 1</div>
+                        <div class="value" id="reveal-p1">?</div>
+                    </div>
+                    <div class="secret-number">
+                        <div class="label">Player 2</div>
+                        <div class="value" id="reveal-p2">?</div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" onclick="resetGame()">
+                    Play Again 🔄
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const currentGame = {
+            player1: { secret: null, guesses: [] },
+            player2: { secret: null, guesses: [] },
+            currentGuesser: 'p1',
+            currentValues: { p1: 50, p2: 50, guess: 50 }
+        };
+
+        // Screen Management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Number Control
+        function adjustNumber(player, delta) {
+            const newValue = Math.max(1, Math.min(100, currentGame.currentValues[player] + delta));
+            currentGame.currentValues[player] = newValue;
+            updateDisplay(player);
+        }
+
+        function updateFromSlider(player) {
+            const slider = document.getElementById(player + '-slider');
+            currentGame.currentValues[player] = parseInt(slider.value);
+            updateDisplay(player);
+        }
+
+        function updateDisplay(player) {
+            document.getElementById(player + '-number').textContent = currentGame.currentValues[player];
+            document.getElementById(player + '-slider').value = currentGame.currentValues[player];
+        }
+
+        // Game Flow
+        function startGame() {
+            showScreen('p1-setup-screen');
+        }
+
+        function confirmNumber(player) {
+            currentGame[player].secret = currentGame.currentValues[player];
+            
+            if (player === 'p1') {
+                showScreen('pass-p2-screen');
+            } else {
+                currentGame.currentGuesser = 'p1';
+                showScreen('pass-p1-guess-screen');
+            }
+        }
+
+        function startGuessing(player) {
+            currentGame.currentGuesser = player;
+            
+            const badge = document.getElementById('guess-player-badge');
+            const instruction = document.getElementById('guess-instruction');
+            
+            if (player === 'p1') {
+                badge.className = 'player-badge p1';
+                badge.textContent = '👤 Player 1';
+                instruction.textContent = "Guess Player 2's number";
+            } else {
+                badge.className = 'player-badge p2';
+                badge.textContent = '👤 Player 2';
+                instruction.textContent = "Guess Player 1's number";
+            }
+            
+            // Clear feedback and history
+            document.getElementById('feedback-container').innerHTML = '';
+            renderHistory(player);
+            
+            showScreen('guess-screen');
+        }
+
+        function renderHistory(player) {
+            const historyList = document.getElementById('history-list');
+            const guesses = currentGame[player].guesses;
+            
+            historyList.innerHTML = guesses.map(g => 
+                '<div class="history-item"><span class="guess">' + g.guess + '</span><span class="result ' + g.result + '">' + g.result.toUpperCase() + '</span></div>'
+            ).join('');
+            
+            historyList.scrollTop = historyList.scrollHeight;
+        }
+
+        function makeGuess() {
+            const guessValue = currentGame.currentValues.guess;
+            const guesser = currentGame.currentGuesser;
+            const targetPlayer = guesser === 'p1' ? 'player2' : 'player1';
+            const targetSecret = currentGame[targetPlayer].secret;
+            
+            let result;
+            if (guessValue === targetSecret) {
+                result = 'correct';
+            } else if (guessValue < targetSecret) {
+                result = 'higher';
+            } else {
+                result = 'lower';
+            }
+            
+            // Record guess
+            currentGame[guesser].guesses.push({ guess: guessValue, result: result });
+            
+            // Show feedback
+            const feedbackContainer = document.getElementById('feedback-container');
+            if (result === 'correct') {
+                feedbackContainer.innerHTML = '<div class="feedback" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(16, 185, 129, 0.1)); color: #6ee7b7;">🎉 CORRECT!</div>';
+            } else {
+                feedbackContainer.innerHTML = '<div class="feedback ' + result + '">' + result.toUpperCase() + '! ⬆️</div>';
+            }
+            
+            renderHistory(guesser);
+            
+            if (result === 'correct') {
+                setTimeout(function() { showVictory(); }, 1000);
+            } else {
+                setTimeout(function() {
+                    const nextPlayer = guesser === 'p1' ? 'p2' : 'p1';
+                    currentGame.currentGuesser = nextPlayer;
+                    
+                    document.getElementById('pass-turn-text').textContent = 'Pass the device to Player ' + (nextPlayer === 'p1' ? '1' : '2');
+                    showScreen('pass-turn-screen');
+                }, 1500);
+            }
+        }
+
+        function showVictory() {
+            const winner = currentGame.currentGuesser;
+            const winnerNum = winner === 'p1' ? '1' : '2';
+            
+            document.getElementById('winner-text').textContent = 'Player ' + winnerNum + ' Wins!';
+            document.getElementById('guesses-count').textContent = currentGame[winner].guesses.length;
+            document.getElementById('reveal-p1').textContent = currentGame.player1.secret;
+            document.getElementById('reveal-p2').textContent = currentGame.player2.secret;
+            
+            // Confetti!
+            createConfetti();
+            
+            showScreen('victory-screen');
+        }
+
+        function createConfetti() {
+            const colors = ['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#ef4444'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(function() {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(function() { confetti.remove(); }, 3000);
+                }, i * 50);
+            }
+        }
+
+        function resetGame() {
+            // Reset game state
+            currentGame.player1 = { secret: null, guesses: [] };
+            currentGame.player2 = { secret: null, guesses: [] };
+            currentGame.currentGuesser = 'p1';
+            currentGame.currentValues = { p1: 50, p2: 50, guess: 50 };
+            
+            // Reset displays
+            ['p1', 'p2', 'guess'].forEach(function(player) {
+                document.getElementById(player + '-number').textContent = '50';
+                document.getElementById(player + '-slider').value = 50;
+            });
+            
+            document.getElementById('history-list').innerHTML = '';
+            document.getElementById('feedback-container').innerHTML = '';
+            
+            showScreen('start-screen');
+        }
+    </script>
+</body>
+</html>
