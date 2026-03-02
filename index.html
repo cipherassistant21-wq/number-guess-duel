@@ -716,7 +716,8 @@
         }
 
         function confirmNumber(player) {
-            currentGame[player].secret = currentGame.currentValues[player];
+            const playerKey = player === 'p1' ? 'player1' : 'player2';
+            currentGame[playerKey].secret = currentGame.currentValues[player];
             
             if (player === 'p1') {
                 showScreen('pass-p2-screen');
@@ -751,7 +752,8 @@
 
         function renderHistory(player) {
             const historyList = document.getElementById('history-list');
-            const guesses = currentGame[player].guesses;
+            const playerKey = player === 'p1' ? 'player1' : 'player2';
+            const guesses = currentGame[playerKey].guesses;
             
             historyList.innerHTML = guesses.map(g => 
                 '<div class="history-item"><span class="guess">' + g.guess + '</span><span class="result ' + g.result + '">' + g.result.toUpperCase() + '</span></div>'
@@ -776,7 +778,8 @@
             }
             
             // Record guess
-            currentGame[guesser].guesses.push({ guess: guessValue, result: result });
+            const guesserKey = guesser === 'p1' ? 'player1' : 'player2';
+            currentGame[guesserKey].guesses.push({ guess: guessValue, result: result });
             
             // Show feedback
             const feedbackContainer = document.getElementById('feedback-container');
@@ -806,7 +809,8 @@
             const winnerNum = winner === 'p1' ? '1' : '2';
             
             document.getElementById('winner-text').textContent = 'Player ' + winnerNum + ' Wins!';
-            document.getElementById('guesses-count').textContent = currentGame[winner].guesses.length;
+            const winnerKey = winner === 'p1' ? 'player1' : 'player2';
+            document.getElementById('guesses-count').textContent = currentGame[winnerKey].guesses.length;
             document.getElementById('reveal-p1').textContent = currentGame.player1.secret;
             document.getElementById('reveal-p2').textContent = currentGame.player2.secret;
             
